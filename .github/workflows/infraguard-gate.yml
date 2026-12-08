@@ -1,0 +1,36 @@
+# InfraGuard AI gate: a pull request that changes docker-compose.yml waits here until a human
+# approves *this commit* in LINE. Make the "InfraGuard AI" check required in branch protection.
+name: InfraGuard AI
+
+on:
+  pull_request:
+    paths:
+      - 'docker-compose.yml'
+      - 'ROLLBACK.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infraguard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: InfraGuard AI
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout the pull request commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Send to InfraGuard and wait for the decision
+        env:
+          INFRAGUARD_URL: ${{ vars.INFRAGUARD_URL }}
+          INFRAGUARD_TOKEN: ${{ secrets.INFRAGUARD_TOKEN }}
+          INFRAGUARD_ENVIRONMENT: staging
+          COMPOSE_PATH: docker-compose.yml
+        # PR title/body are read from the event file inside the script, never interpolated here
+        run: python3 .github/scripts/infraguard_gate.py

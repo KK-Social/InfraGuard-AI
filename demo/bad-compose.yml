@@ -1,0 +1,29 @@
+# DEMO ONLY — paste over docker-compose.yml in a pull request to show a BLOCKED change.
+# Problems on purpose: hardcoded passwords (SEC-001), MySQL port open to the world (SEC-003),
+# unpinned image (SEC-005). The passwords are fake demo values.
+services:
+  ghost:
+    image: ghost:latest
+    restart: unless-stopped
+    environment:
+      url: ${GHOST_URL}
+      database__client: mysql
+      database__connection__host: db
+      database__connection__user: ghost
+      database__connection__password: demo-insecure-password
+      database__connection__database: ghost
+    ports:
+      - '127.0.0.1:2368:2368'
+    depends_on:
+      - db
+
+  db:
+    image: mysql:8.4.11
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: demo-insecure-password
+      MYSQL_DATABASE: ghost
+      MYSQL_USER: ghost
+      MYSQL_PASSWORD: demo-insecure-password
+    ports:
+      - '3306:3306'
