@@ -38,9 +38,11 @@ docker compose up -d
 | 1 | สร้าง branch แล้วแทน `docker-compose.yml` ด้วย `demo/bad-compose.yml` → เปิด PR | check **InfraGuard AI** เริ่มทำงาน |
 | 2 | รอ ~10 วินาที | Flex สีแดง **BLOCKED** เข้ากลุ่ม LINE (ฝังรหัสผ่าน, เปิด port 3306, ใช้ `latest`) · check แดง merge ไม่ได้ |
 | 3 | เปิดหน้ารีวิวจากปุ่มใน Flex | ผลตรวจตามกฎ + คำแนะนำ AI ภาษาไทย |
-| 4 | push แก้กลับเป็นไฟล์เดิม (commit ใหม่) | revision 2 → Flex **พร้อมให้อนุมัติ** · check เดิมถูกแทนที่ |
+| 4 | ใน PR เดิม แทน `docker-compose.yml` ด้วย `demo/fixed-compose.yml` (commit ใหม่) | revision 2 → Flex **พร้อมให้อนุมัติ** · check เดิมถูกแทนที่ |
 | 5 | Reviewer กดอนุมัติใน LINE | การ์ดผลการพิจารณาเข้ากลุ่ม · check **เขียว** |
 | 6 | merge PR | ทีม deploy ตามขั้นตอนเดิม (InfraGuard ไม่ deploy เอง) |
+
+**สำคัญ:** ไฟล์ที่แก้ในขั้น 4 ต้องต่างจาก `main` (`fixed-compose.yml` อัปเกรด Ghost ไว้แล้ว) ถ้าแก้กลับเป็นไฟล์เดิมเป๊ะ PR จะไม่มีการเปลี่ยนแปลง workflow จะไม่รันและไม่มีแจ้งใน LINE
 
 ถ้า check หมดเวลารอ (40 นาที) ให้อนุมัติใน LINE แล้วกด **Re-run job** ระบบจะไม่สร้าง Change ซ้ำ
 
@@ -50,6 +52,7 @@ docker compose up -d
 |---|---|
 | `docker-compose.yml` | เว็บจริง (ผ่านกฎ → READY_FOR_APPROVAL) |
 | `demo/bad-compose.yml` | ตัวอย่างที่ผิดโดยตั้งใจ สำหรับสาธิต BLOCKED (รหัสผ่านเป็นค่าปลอม) |
+| `demo/fixed-compose.yml` | ฉบับแก้ของขั้น 4: ถูกตามกฎ + อัปเกรด Ghost (→ READY_FOR_APPROVAL) |
 | `ROLLBACK.md` | Rollback Plan ที่ส่งไปพร้อม Change |
 | `.github/workflows/infraguard-gate.yml` | workflow ที่ทำงานเมื่อ PR แก้ compose |
 | `.github/scripts/infraguard_gate.py` | ส่งไฟล์และรอผลการตัดสิน (Python standard library) |
